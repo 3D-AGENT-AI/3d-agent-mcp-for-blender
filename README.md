@@ -1,6 +1,6 @@
-# 3d-agent-mcp-for-blender
+# 3D-Agent MCP for Blender
 
-Let any AI agent control Blender by running Python inside it.
+Let any AI agent control Blender by running Python inside it. Free and open source (GPL-3.0-or-later), made by the team behind [3D-Agent](https://3d-agent.com).
 
 It is an MCP server with **one tool**, `execute_code`. Your agent writes `bpy` code, and Blender runs it and sends back the printed output, or the error.
 
@@ -13,15 +13,18 @@ server.py  ──TCP 127.0.0.1:9876──▶  Blender add-on  ──▶  runs yo
 
 | File | What it is |
 |---|---|
-| `3d_agent_mcp_for_blender_addon.py` | The Blender add-on. It listens on `127.0.0.1:9876` and runs the code on Blender's main thread. |
+| `extension/` | The Blender add-on, packaged as a Blender 4.2+ extension (`__init__.py` + `blender_manifest.toml`). It listens on `127.0.0.1:9876` and runs the code on Blender's main thread. |
 | `server.py` | The MCP server. Your AI client starts it, and it forwards code to Blender. |
+| `LICENSE` | GNU GPL v3. |
+
+Ready-to-install files are on the [Releases page](https://github.com/3D-AGENT-AI/3d-agent-mcp-for-blender/releases): `agent3d_mcp_for_blender-<version>.zip` (the extension) and `server.py`.
 
 ---
 
 ## 1. Requirements
 
-- **Blender 3.0 or newer** (tested on 5.2).
-- **[uv](https://docs.astral.sh/uv/)** runs `server.py` and installs its dependency (`mcp`) automatically.
+- **Blender 4.2 or newer** for the extension (tested on 5.2.3). Blender 3.0 to 4.1 can use the legacy install in step 3.
+- **[uv](https://docs.astral.sh/uv/)** runs `server.py`. The first time it runs, uv downloads the `mcp` Python package from PyPI; after that it works offline.
   - macOS / Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`
   - Windows: `powershell -c "irm https://astral.sh/uv/install.ps1 | iex"`
 - An AI client that supports MCP (see step 4).
@@ -39,11 +42,15 @@ On Windows, use a path like `C:/Users/you/3d-agent-mcp-for-blender/server.py`.
 
 ## 3. Install the Blender add-on
 
-1. Open Blender.
-2. Go to **Edit → Preferences → Add-ons**.
-3. Click the **⌄** menu (top right) → **Install from Disk…**
-4. Select `3d_agent_mcp_for_blender_addon.py`.
-5. Tick the checkbox next to **3d-agent-mcp-for-blender**.
+**Blender 4.2 or newer (extension):**
+
+1. Download `agent3d_mcp_for_blender-<version>.zip` from the [Releases page](https://github.com/3D-AGENT-AI/3d-agent-mcp-for-blender/releases). Don't unzip it.
+2. Drag the zip into the Blender window, or go to **Edit → Preferences → Get Extensions**, click the **⌄** menu (top right) → **Install from Disk…** and pick the zip.
+3. Make sure **3D-Agent MCP for Blender** is enabled in **Edit → Preferences → Add-ons**.
+
+**Blender 3.0 to 4.1 (legacy add-on):** download `extension/__init__.py`, rename it to `agent3d_mcp_for_blender.py`, then **Edit → Preferences → Add-ons → Install…**, pick that file and tick **3D-Agent MCP for Blender**.
+
+**Build the zip yourself:** `blender --command extension build --source-dir extension --output-dir dist`
 
 The add-on is now listening. It must stay enabled, and Blender must stay open, while you use the agent.
 
@@ -201,12 +208,18 @@ More prompts to try:
 
 | Problem | Fix |
 |---|---|
-| `Blender is not reachable…` | Blender is closed, or the add-on is disabled. Open Blender and tick **3d-agent-mcp-for-blender**. |
+| `Blender is not reachable…` | Blender is closed, or the add-on is disabled. Open Blender and enable **3D-Agent MCP for Blender** in Preferences → Add-ons. |
 | The tool doesn't appear in the client | Check that the path to `server.py` is absolute and correct, that `uv` is on your PATH, and restart the client. |
 | `uv: command not found` in the client | Use uv's full path as the command (find it with `which uv`, or `where uv` on Windows). |
-| Port 9876 is already in use | Another program is using it. Change `PORT` in the add-on and in `server.py`, then reinstall the add-on. |
+| Blender's console says `port 9876 is in use` | Another Blender window already has the add-on running, or another program uses the port. Close the other Blender, then disable and re-enable the add-on. To use another port, change `PORT` in `extension/__init__.py` and in `server.py`, then reinstall. |
 | The agent hangs | Blender is busy, for example rendering or showing a modal dialog. Wait, or close the dialog. |
 
 ## ⚠️ Security
 
 While the add-on is enabled, **any program on your computer can run any Python code inside Blender**, which means it can also read or write your files. It only listens on `127.0.0.1`, so other machines cannot reach it. Disable the add-on when you are not using it, and only connect agents you trust.
+
+## License
+
+GPL-3.0-or-later. See [LICENSE](LICENSE). Copyright (C) 2026 3D-Agent.
+
+Want an agent that does this for you, with no MCP setup? See [3D-Agent](https://3d-agent.com).

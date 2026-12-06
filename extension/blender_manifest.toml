@@ -1,0 +1,22 @@
+schema_version = "1.0.0"
+
+id = "agent3d_mcp_for_blender"
+version = "1.0.0"
+name = "3D-Agent MCP for Blender"
+tagline = "Let any MCP AI agent run Python inside Blender"
+maintainer = "3D-Agent <h.caumo@3d-agent.com>"
+type = "add-on"
+website = "https://github.com/3D-AGENT-AI/3d-agent-mcp-for-blender"
+tags = ["Development", "System"]
+
+blender_version_min = "4.2.0"
+
+license = ["SPDX:GPL-3.0-or-later"]
+copyright = ["2026 3D-Agent"]
+
+[permissions]
+network = "Listens on 127.0.0.1:9876 for the local MCP server"
+files = "Runs the Python your AI agent sends, which can touch files"
+
+[build]
+paths_exclude_pattern = ["__pycache__/", "/.git/", "*.zip"]
