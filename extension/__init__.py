@@ -5,7 +5,7 @@
 bl_info = {  # used only by the legacy add-on install (Blender 3.0 to 4.1)
     "name": "3D-Agent MCP for Blender",
     "author": "3D-Agent",
-    "version": (1, 1, 0),
+    "version": (1, 1, 1),
     "blender": (3, 0, 0),
     "category": "System",
     "description": "Runs Python sent over localhost:9876 (for the MCP server)",

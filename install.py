@@ -7,7 +7,7 @@
 # 3D-Agent MCP for Blender: https://github.com/3D-AGENT-AI/3d-agent-mcp-for-blender
 """Installer for 3D-Agent MCP for Blender.
 
-The one-line commands in the README (install.sh, install.ps1) make sure uv is present,
+The one-line commands (install.sh, install.ps1) make sure uv is present,
 then run this file with `uv run install.py`. It:
 
 1. downloads server.py and the Blender extension into ~/.3d-agent-mcp,
@@ -25,6 +25,7 @@ from pathlib import Path
 REPO = "3D-AGENT-AI/3d-agent-mcp-for-blender"
 NAME = "3d-agent-mcp-for-blender"
 EXT_ID = "agent3d_mcp_for_blender"
+GUIDE = f"https://github.com/{REPO}/blob/main/INSTALL_FOR_AGENTS.md"  # manual setup and troubleshooting
 PORT = int(os.environ.get("AGENT3D_MCP_PORT", 9876))
 HOME = Path(os.environ.get("AGENT3D_HOME") or Path.home() / ".3d-agent-mcp")
 TEST_MARKER = os.environ.get("AGENT3D_TEST_MARKER")  # tests only: only Blenders started with `-- MARKER` count
@@ -439,7 +440,7 @@ def setup_blender(version, zip_path, explicit):
         return False
     for b in blenders:
         if b.version < (4, 2):
-            warn(f"Blender {b.vstr} is older than 4.2. Use the legacy add-on install in the README for it.")
+            warn(f"Blender {b.vstr} is older than 4.2. Use the legacy add-on install: {GUIDE}")
     blenders = [b for b in blenders if b.version >= (4, 2)]
 
     connected, handled = False, set()
@@ -450,7 +451,7 @@ def setup_blender(version, zip_path, explicit):
             ok(f"v{version} is already installed and running in the open Blender {bver}")
             connected = True
         elif vtuple(bver) < (4, 2):
-            warn(f"The open Blender {bver} runs the legacy add-on v{have}. Update it by hand (see the README).")
+            warn(f"The open Blender {bver} runs the legacy add-on v{have}. Update it by hand: {GUIDE}")
         else:
             send(UPGRADE % str(zip_path))
             if wait_until(lambda: (p := probe()) and p[1] == version,
@@ -461,7 +462,7 @@ def setup_blender(version, zip_path, explicit):
                 warn("Couldn't update the add-on inside the open Blender.")
                 handled.discard(bver)  # fall back to the command-line install below
     elif port_taken():
-        warn(f"Another program uses port {PORT}, so the add-on can't listen there. See Troubleshooting in the README.")
+        warn(f"Another program uses port {PORT}, so the add-on can't listen there. See {GUIDE}")
 
     installed, waiting = [], []
     for b in blenders:
@@ -505,9 +506,9 @@ def add_json(path, key, entry, template=None):
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except ValueError:
-            return False, f"couldn't parse {tilde(path)} (does it have comments?). Add the server by hand, see the README."
+            return False, f"couldn't parse {tilde(path)} (does it have comments?). Add the server by hand: {GUIDE}"
         if not isinstance(data, dict) or not isinstance(data.get(key, {}), dict):
-            return False, f"unexpected format in {tilde(path)}. Add the server by hand, see the README."
+            return False, f"unexpected format in {tilde(path)}. Add the server by hand: {GUIDE}"
         shutil.copy2(path, path.with_name(path.name + ".bak"))
     data.setdefault(key, {})[NAME] = entry
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -556,12 +557,12 @@ def setup_clients(uv):
     step(3, "AI clients")
     found, server = find_clients(uv)
     if not found:
-        warn("No AI client found. Add this MCP server to yours (see the README for each client):")
+        warn(f"No AI client found. Add this MCP server to yours ({GUIDE}):")
         info(bold(" ".join(f'"{a}"' if " " in a else a for a in server)))
         return []
     info("Found: " + ", ".join(name for name, _, _ in found))
     if not ask_yes(f"Connect 3D-Agent MCP to {'it' if len(found) == 1 else 'them'}?", default=True, unattended=True):
-        info("Skipped. See the README to connect a client by hand.")
+        info(f"Skipped. To connect a client by hand: {GUIDE}")
         return []
     restart = []
     for name, needs_restart, register in found:

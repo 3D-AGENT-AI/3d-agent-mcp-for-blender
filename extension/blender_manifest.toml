@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "agent3d_mcp_for_blender"
-version = "1.1.0"
+version = "1.1.1"
 name = "3D-Agent MCP for Blender"
 tagline = "Let any MCP AI agent run Python inside Blender"
 maintainer = "3D-Agent <h.caumo@3d-agent.com>"
