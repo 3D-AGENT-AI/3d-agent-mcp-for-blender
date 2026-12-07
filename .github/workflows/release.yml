@@ -17,7 +17,9 @@ jobs:
       contents: write  # upload release assets
       id-token: write  # PyPI trusted publishing
     steps:
-      - uses: actions/checkout@v4
+      # This repository uses SHA-256 object IDs, which actions/checkout can't fetch; plain git can.
+      - name: Check out the release tag
+        run: git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY" .
       - uses: astral-sh/setup-uv@v6
 
       - name: Check that every version matches the tag
@@ -34,7 +36,7 @@ jobs:
           uv build
 
       - name: Attach the extension and server.py to the release
-        run: gh release upload "$GITHUB_REF_NAME" "agent3d_mcp_for_blender-$V.zip" server.py --clobber
+        run: gh release upload "$GITHUB_REF_NAME" "agent3d_mcp_for_blender-$V.zip" server.py --clobber --repo "$GITHUB_REPOSITORY"
         env:
           GH_TOKEN: ${{ github.token }}
 
