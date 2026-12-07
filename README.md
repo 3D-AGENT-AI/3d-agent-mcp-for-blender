@@ -14,10 +14,49 @@ server.py  ──TCP 127.0.0.1:9876──▶  Blender add-on  ──▶  runs yo
 | File | What it is |
 |---|---|
 | `extension/` | The Blender add-on, packaged as a Blender 4.2+ extension (`__init__.py` + `blender_manifest.toml`). It listens on `127.0.0.1:9876` and runs the code on Blender's main thread. |
-| `server.py` | The MCP server. Your AI client starts it, and it forwards code to Blender. |
+| `server.py` | The MCP server. Your AI client starts it, and it forwards code to Blender. Also on PyPI as `3d-agent-mcp-for-blender`. |
+| `install.sh`, `install.ps1`, `install.py` | The one-line installer (see Quick install). |
 | `LICENSE` | GNU GPL v3. |
 
 Ready-to-install files are on the [Releases page](https://github.com/3D-AGENT-AI/3d-agent-mcp-for-blender/releases): `agent3d_mcp_for_blender-<version>.zip` (the extension) and `server.py`.
+
+---
+
+## Quick install
+
+**macOS / Linux:**
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/3D-AGENT-AI/3d-agent-mcp-for-blender/main/install.sh | bash
+```
+
+**Windows (PowerShell):**
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://raw.githubusercontent.com/3D-AGENT-AI/3d-agent-mcp-for-blender/main/install.ps1 | iex"
+```
+
+The installer:
+
+1. Installs [uv](https://docs.astral.sh/uv/) if you don't have it.
+2. Downloads `server.py` and the Blender extension from the latest release into `~/.3d-agent-mcp`.
+3. Installs and enables the extension in every Blender 4.2+ it finds.
+   - **Blender is open?** It installs anyway, then asks how to load the add-on: restart Blender (it waits while you save and quit, then reopens Blender and checks the connection), drag the add-on file into the open Blender (no restart), or let it load the next time you start Blender.
+   - **An older version is running?** It updates the add-on inside the open Blender, with no restart.
+4. Connects the AI clients it finds: Claude Code, Codex CLI, Gemini CLI, opencode, Kimi Code, Claude Desktop, Cursor, Windsurf and LM Studio. It asks first, and backs up each config file it changes (`<file>.bak`).
+
+Run the same command again to update. Options go after `bash -s --` (for example `curl -fsSL …/install.sh | bash -s -- --yes`); on Windows, set `$env:AGENT3D_ARGS = "--yes"` before running it:
+
+| Option | What it does |
+|---|---|
+| `--yes` | Don't ask questions; use the defaults (also used when there is no terminal) |
+| `--blender PATH` | Use this Blender executable instead of searching for one |
+| `--no-blender` | Skip the Blender add-on |
+| `--no-clients` | Don't change any AI client config |
+
+Want to read it before you run it? [`install.sh`](install.sh) and [`install.ps1`](install.ps1) only get uv and start [`install.py`](install.py), which does the rest. From a clone, `./install.sh` installs that checkout instead of the latest release.
+
+To set things up by hand instead, follow the steps below.
 
 ---
 
@@ -65,6 +104,12 @@ You should see something like `{"ok": true, "output": "5.2.3 LTS\n"}`.
 ## 4. Connect your AI client
 
 Pick your client. Every option runs the same command: `uv run /ABSOLUTE/PATH/TO/server.py`.
+
+**No path needed:** the server is also on PyPI, so anywhere below you can replace `uv run /ABSOLUTE/PATH/TO/server.py` with `uvx 3d-agent-mcp-for-blender` (`"command": "uvx", "args": ["3d-agent-mcp-for-blender"]` in JSON files). For example:
+
+```sh
+claude mcp add --scope user 3d-agent-mcp-for-blender -- uvx 3d-agent-mcp-for-blender
+```
 
 ### Claude Code
 
@@ -209,9 +254,10 @@ More prompts to try:
 | Problem | Fix |
 |---|---|
 | `Blender is not reachable…` | Blender is closed, or the add-on is disabled. Open Blender and enable **3D-Agent MCP for Blender** in Preferences → Add-ons. |
+| The installer says Blender wasn't found | Pass its path: `curl -fsSL …/install.sh \| bash -s -- --blender /path/to/blender` (on macOS, `/Applications/Blender.app/Contents/MacOS/Blender`). |
 | The tool doesn't appear in the client | Check that the path to `server.py` is absolute and correct, that `uv` is on your PATH, and restart the client. |
 | `uv: command not found` in the client | Use uv's full path as the command (find it with `which uv`, or `where uv` on Windows). |
-| Blender's console says `port 9876 is in use` | Another Blender window already has the add-on running, or another program uses the port. Close the other Blender, then disable and re-enable the add-on. To use another port, change `PORT` in `extension/__init__.py` and in `server.py`, then reinstall. |
+| Blender's console says `port 9876 is in use` | Another Blender window already has the add-on running, or another program uses the port. Close the other Blender, then disable and re-enable the add-on. To use another port, set the environment variable `AGENT3D_MCP_PORT` (for example `9877`) both where Blender starts and in your client's MCP config (`"env": {"AGENT3D_MCP_PORT": "9877"}`), or re-run the installer with it set. |
 | The agent hangs | Blender is busy, for example rendering or showing a modal dialog. Wait, or close the dialog. |
 
 ## ⚠️ Security

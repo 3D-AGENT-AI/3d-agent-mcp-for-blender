@@ -1,0 +1,32 @@
+# The MCP server (server.py) as a PyPI package, so clients can run it with
+# `uvx 3d-agent-mcp-for-blender` instead of a path to server.py.
+[project]
+name = "3d-agent-mcp-for-blender"
+version = "1.1.0"  # keep in sync with extension/blender_manifest.toml
+description = "MCP server that lets any AI agent run Python inside Blender"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [{ name = "3D-Agent", email = "h.caumo@3d-agent.com" }]
+requires-python = ">=3.10"
+dependencies = ["mcp>=2"]
+keywords = ["blender", "mcp", "ai", "agent", "bpy"]
+
+[project.urls]
+Homepage = "https://github.com/3D-AGENT-AI/3d-agent-mcp-for-blender"
+
+[project.scripts]
+3d-agent-mcp-for-blender = "agent3d_mcp_server:main"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+bypass-selection = true
+
+[tool.hatch.build.targets.wheel.force-include]
+"server.py" = "agent3d_mcp_server/__init__.py"
+
+[tool.hatch.build.targets.sdist]
+include = ["server.py", "README.md", "LICENSE", "pyproject.toml"]

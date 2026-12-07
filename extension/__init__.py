@@ -5,16 +5,16 @@
 bl_info = {  # used only by the legacy add-on install (Blender 3.0 to 4.1)
     "name": "3D-Agent MCP for Blender",
     "author": "3D-Agent",
-    "version": (1, 0, 0),
+    "version": (1, 1, 0),
     "blender": (3, 0, 0),
     "category": "System",
     "description": "Runs Python sent over localhost:9876 (for the MCP server)",
     "doc_url": "https://github.com/3D-AGENT-AI/3d-agent-mcp-for-blender",
 }
 
-import bpy, socket, threading, queue, json, io, contextlib, traceback
+import bpy, os, socket, threading, queue, json, io, contextlib, traceback
 
-HOST, PORT = "127.0.0.1", 9876
+HOST, PORT = "127.0.0.1", int(os.environ.get("AGENT3D_MCP_PORT", 9876))
 _jobs = queue.Queue()
 _sock = None
 

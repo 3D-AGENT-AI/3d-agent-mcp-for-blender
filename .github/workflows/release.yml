@@ -1,0 +1,42 @@
+# When a GitHub release is published (tag vX.Y.Z), attach the files the one-line
+# installer downloads, and publish the MCP server to PyPI.
+#
+# One-time setup on PyPI: add a "trusted publisher" for this repository with
+# workflow `release.yml` and environment `pypi` (https://docs.pypi.org/trusted-publishers/).
+name: Release
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: write  # upload release assets
+      id-token: write  # PyPI trusted publishing
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Check that every version matches the tag
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          grep -q "^version = \"$V\"" extension/blender_manifest.toml || { echo "::error::extension/blender_manifest.toml is not version $V"; exit 1; }
+          grep -q "^version = \"$V\"" pyproject.toml || { echo "::error::pyproject.toml is not version $V"; exit 1; }
+          grep -q "\"version\": (${V//./, })" extension/__init__.py || { echo "::error::bl_info in extension/__init__.py is not version $V"; exit 1; }
+          echo "V=$V" >> "$GITHUB_ENV"
+
+      - name: Build the extension zip and the Python package
+        run: |
+          (cd extension && zip -r "../agent3d_mcp_for_blender-$V.zip" . -x '__pycache__/*' '*.zip')
+          uv build
+
+      - name: Attach the extension and server.py to the release
+        run: gh release upload "$GITHUB_REF_NAME" "agent3d_mcp_for_blender-$V.zip" server.py --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Publish to PyPI
+        run: uv publish --trusted-publishing always
