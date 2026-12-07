@@ -40,8 +40,6 @@ Open Blender and ask your agent:
 
 > Make 3 cubes in Blender.
 
-> ⚠️ While the add-on is on, any program on your computer can run code in Blender. Turn it off when you're not using it.
-
 ---
 
 Free and open source, made by [3D-Agent](https://3d-agent.com).
