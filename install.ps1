@@ -3,7 +3,11 @@
 #
 # One-line installer for 3D-Agent MCP for Blender (Windows PowerShell):
 #
-#   powershell -ExecutionPolicy ByPass -c "irm https://raw.githubusercontent.com/3D-AGENT-AI/3d-agent-mcp-for-blender/main/install.ps1 | iex"
+#   irm https://3d-agent.com/install.ps1 | iex
+#
+# From cmd.exe:  powershell -ExecutionPolicy ByPass -c "irm https://3d-agent.com/install.ps1 | iex"
+# (3d-agent.com/install.ps1 redirects to this file on GitHub:
+#  https://raw.githubusercontent.com/3D-AGENT-AI/3d-agent-mcp-for-blender/main/install.ps1)
 #
 # It installs uv if needed (https://docs.astral.sh/uv/), then runs install.py with it.
 # install.py does the real work; read it at

@@ -27,14 +27,16 @@ Ready-to-install files are on the [Releases page](https://github.com/3D-AGENT-AI
 **macOS / Linux:**
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/3D-AGENT-AI/3d-agent-mcp-for-blender/main/install.sh | bash
+curl -fsSL https://3d-agent.com/install.sh | bash
 ```
 
 **Windows (PowerShell):**
 
 ```powershell
-powershell -ExecutionPolicy ByPass -c "irm https://raw.githubusercontent.com/3D-AGENT-AI/3d-agent-mcp-for-blender/main/install.ps1 | iex"
+irm https://3d-agent.com/install.ps1 | iex
 ```
+
+From `cmd.exe` instead of PowerShell: `powershell -ExecutionPolicy ByPass -c "irm https://3d-agent.com/install.ps1 | iex"`. The short addresses redirect to [`install.sh`](install.sh) and [`install.ps1`](install.ps1) on this repo's `main` branch.
 
 The installer:
 

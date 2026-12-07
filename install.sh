@@ -4,7 +4,10 @@
 #
 # One-line installer for 3D-Agent MCP for Blender (macOS and Linux):
 #
-#   curl -fsSL https://raw.githubusercontent.com/3D-AGENT-AI/3d-agent-mcp-for-blender/main/install.sh | bash
+#   curl -fsSL https://3d-agent.com/install.sh | bash
+#
+# (3d-agent.com/install.sh redirects to this file on GitHub:
+#  https://raw.githubusercontent.com/3D-AGENT-AI/3d-agent-mcp-for-blender/main/install.sh)
 #
 # Options go after `bash -s --`, for example:  ... | bash -s -- --yes
 # It installs uv if needed (https://docs.astral.sh/uv/), then runs install.py with it.
