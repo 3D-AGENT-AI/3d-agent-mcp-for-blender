@@ -25,10 +25,35 @@ class Images(HTMLParser):
     def __init__(self):
         super().__init__()
         self.images = []
+        self.duplicates = False
+        self.code = 0
 
     def handle_starttag(self, tag, attrs):
-        if tag == "img":
+        if tag in {"pre", "code"}:
+            self.code += 1
+        elif tag == "img" and not self.code:
+            if len({k for k, _ in attrs}) != len(attrs):
+                self.duplicates = True
             self.images.append(dict(attrs))
+
+    def handle_endtag(self, tag):
+        if tag in {"pre", "code"} and self.code:
+            self.code -= 1
+
+    def handle_data(self, text):
+        if self.code:
+            return
+        for match in re.finditer(r"(?<!\\)!\[([^\]\n]*)\]\((https://[^\s)]+)\)", text):
+            self.images.append({"alt": match[1], "src": match[2]})
+
+
+def introduction(text):
+    """Read the top-level introduction, stopping before instructions or examples."""
+    for line in text.expandtabs(4).splitlines():
+        if re.match(r"^ *(?:## |`{3}|~{3})", line):
+            break
+        if not line.startswith("    "):
+            yield re.sub(r"(`+).*?\1", "", line)
 
 
 def regular_file(root, file):
@@ -49,11 +74,10 @@ def inspect(root):
         yield "R113", "Missing README.md."
         return
     parser = Images()
-    # Only the rendered introduction counts, before instructions or code examples.
-    intro = re.split(
-        r"(?m)^[ \t]*(?:## |`{3}|~{3})", readme.read_text(encoding="utf-8"), maxsplit=1
-    )[0]
-    parser.feed(intro)
+    parser.feed("\n".join(introduction(readme.read_text(encoding="utf-8"))))
+    parser.close()
+    if parser.duplicates:
+        yield "R113", "Remove duplicate image attributes."
     banner, *badges = parser.images or [{}]
     if banner.get("src") != URL or banner.get("width") != "100%" or "height" in banner:
         yield "R113", "Use the approved banner URL at 100% width with automatic height."
