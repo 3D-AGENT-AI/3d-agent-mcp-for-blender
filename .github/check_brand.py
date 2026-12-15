@@ -49,11 +49,16 @@ class Images(HTMLParser):
 
 def introduction(text):
     """Read the top-level introduction, stopping before instructions or examples."""
+    lines = []
     for line in text.expandtabs(4).splitlines():
         if re.match(r"^ *(?:## |`{3}|~{3})", line):
             break
         if not line.startswith("    "):
-            yield re.sub(r"(`+).*?\1", "", line)
+            lines.append(line)
+    # A code span may cross line breaks. Only a run of matching length closes it.
+    return re.sub(
+        r"(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)", "", "\n".join(lines), flags=re.DOTALL
+    )
 
 
 def regular_file(root, file):
@@ -74,7 +79,7 @@ def inspect(root):
         yield "R113", "Missing README.md."
         return
     parser = Images()
-    parser.feed("\n".join(introduction(readme.read_text(encoding="utf-8"))))
+    parser.feed(introduction(readme.read_text(encoding="utf-8")))
     parser.close()
     if parser.duplicates:
         yield "R113", "Remove duplicate image attributes."

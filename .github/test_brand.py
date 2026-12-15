@@ -39,6 +39,8 @@ class Introduction(unittest.TestCase):
                 html.replace("src=", 'src="other" src='),
                 "\n".join("    " + line for line in html.splitlines()),
                 "~~~html\n" + html + "\n~~~",
+                "`" + "\n" + html + "\n" + "`",
+                "``" + "\n" + html + "\n" + "``",
                 "<pre>" + html + "</pre>",
                 "<!--" + html + "-->",
             ]:
